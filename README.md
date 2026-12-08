@@ -36,7 +36,15 @@ The main objectives are to:
 - Supports reproducible data generation using a configurable random seed.
 - Generates enterprise characteristics, financial assessments and business challenge reports.
 
-### 3.3 Financial and Operational Analytics
+### 3.3 Excel/CSV Import and Excel Export
+- Allows users to select a compatible Excel or CSV assessment dataset from the dashboard sidebar.
+- Validates uploaded assessment records before passing them to the analytics components.
+- Exports the reproducible synthetic dataset to an Excel workbook with separate `Households`, `Businesses`, `Business_Assessments` and `Business_Challenges` worksheets.
+- Allows compatible uploaded records to be downloaded as a structured Excel workbook.
+
+For uploaded assessment data, the flat assessment table must contain `household_id`, `business_id`, `business_type`, `start_year`, `assessment_period`, `assessment_year`, `operating_months`, `fixed_asset_value`, `inventory_purchases`, `operating_expenses` and `sales`. Assessment periods must be `Baseline` or `Graduation`. For multi-sheet workbooks, the application reads `Business_Assessments` and can also use the `Households` and `Business_Challenges` worksheets. A CSV upload contains the assessment table only; it cannot carry the separate household and challenge worksheets.
+
+### 3.4 Financial and Operational Analytics
 The system calculates:
 
 - Estimated monthly operating surplus.
@@ -50,7 +58,7 @@ Estimated monthly operating surplus is calculated as:
 
 This is an analytical estimate and should not be interpreted as verified accounting profit.
 
-### 3.4 Business Classification and Longevity
+### 3.5 Business Classification and Longevity
 
 Businesses are classified into three economic sectors:
 
@@ -258,8 +266,7 @@ The tests cover the principal models, assessment strategies, analytics component
 
 Potential future enhancements include:
 
-- Integrating Excel and CSV uploads directly into the dashboard workflow.
-- Expanding data export and reporting functionality.
+- Adding richer downloadable analytical summaries and report exports.
 - Adding user authentication and access management.
 - Supporting additional assessment periods.
 - Deploying the dashboard to a hosted environment.

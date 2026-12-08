@@ -5,6 +5,7 @@ import streamlit as st
 from src.data_management.synthetic_data_generator import SyntheticDataGenerator
 from src.analytics.dashboard_data_service import DashboardDataService
 from src.visualization.visualization_manager import VisualizationManager
+from src.data_management.excel_data_service import ExcelDataService
 
 
 # 1. PAGE CONFIGURATION
@@ -262,28 +263,79 @@ def prepare_dashboard_data(households, challenge_reports):
     )
 
 
-# 6. LOAD AND PROCESS DATA
+# 6. SELECT DATA SOURCE, IMPORT AND EXPORT
+
+st.sidebar.subheader("Data Source")
+data_source = st.sidebar.radio(
+    "Choose data source",
+    ["Synthetic dataset", "Upload Excel/CSV"]
+)
 
 try:
-
-    with st.spinner("Generating household enterprise data..."):
-
-        households, challenge_reports = load_synthetic_data()
-
-    with st.spinner("Preparing dashboard analytics..."):
-
-        dashboard_data = prepare_dashboard_data(
-            households,
-            challenge_reports
+    if data_source == "Synthetic dataset":
+        with st.spinner("Generating household enterprise data..."):
+            households, challenge_reports = load_synthetic_data()
+        st.sidebar.success("Using reproducible synthetic data")
+        workbook = ExcelDataService.to_excel_bytes(households, challenge_reports)
+        st.sidebar.download_button(
+            "Download synthetic Excel workbook",
+            data=workbook,
+            file_name="synthetic_enterprise_monitoring_data.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True,
+        )
+    else:
+        uploaded_file = st.sidebar.file_uploader(
+            "Upload an enterprise assessment file",
+            type=["xlsx", "xls", "csv"],
+            help=("Use a flat assessment table with household_id, business_id, "
+                  "business_type, start_year, assessment_period, assessment_year, "
+                  "operating_months, fixed_asset_value, inventory_purchases, "
+                  "operating_expenses and sales columns.")
+        )
+        if uploaded_file is None:
+            st.info("Upload a compatible Excel or CSV assessment file using the sidebar to continue.")
+            st.stop()
+        with st.spinner("Reading and validating uploaded data..."):
+            if uploaded_file.name.lower().endswith(".csv"):
+                uploaded_frame = pd.read_csv(uploaded_file)
+            else:
+                workbook_file = pd.ExcelFile(uploaded_file)
+                assessment_sheet = ("Business_Assessments"
+                                    if "Business_Assessments" in workbook_file.sheet_names
+                                    else workbook_file.sheet_names[0])
+                uploaded_frame = pd.read_excel(workbook_file, sheet_name=assessment_sheet)
+                household_frame = (pd.read_excel(workbook_file, sheet_name="Households")
+                                   if "Households" in workbook_file.sheet_names else None)
+                if "Business_Challenges" in workbook_file.sheet_names:
+                    challenge_frame = pd.read_excel(workbook_file, sheet_name="Business_Challenges")
+                    if not challenge_frame.empty:
+                        challenge_frame.columns = (challenge_frame.columns.astype(str).str.strip().str.lower()
+                                                   .str.replace(" ", "_", regex=False))
+                        uploaded_frame = uploaded_frame.merge(
+                            challenge_frame[["business_id", "assessment_period", "challenge_codes", "other_description"]],
+                            on=["business_id", "assessment_period"], how="left"
+                        )
+            households, challenge_reports, upload_validation = ExcelDataService.from_dataframe(
+                uploaded_frame,
+                household_data=household_frame if uploaded_file.name.lower().endswith((".xlsx", ".xls")) else None
+            )
+        st.sidebar.success(f"Loaded {len(households):,} households")
+        if upload_validation["warnings"]:
+            st.warning(f"Uploaded data contains {len(upload_validation['warnings'])} data-quality warning(s). Review the records before interpretation.")
+        st.sidebar.download_button(
+            "Download uploaded data as Excel",
+            data=ExcelDataService.to_excel_bytes(households, challenge_reports),
+            file_name="enterprise_assessment_data.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True,
         )
 
+    with st.spinner("Preparing dashboard analytics..."):
+        dashboard_data = prepare_dashboard_data(households, challenge_reports)
+
 except Exception as error:
-
-    st.error(
-        f"An error occurred while preparing dashboard data: {error}"
-    )
-
-    st.exception(error)
+    st.error(f"Unable to load or process the selected data: {error}")
     st.stop()
 
 
