@@ -103,7 +103,7 @@ The Streamlit dashboard provides six main sections:
 5. Business Transitions
 6. Business Challenges
 
-The visualisations use Plotly and a Raising The Village-inspired colour palette.
+The visualisations use Plotly
 
 ## 4. Technology Stack
 
