@@ -2,6 +2,8 @@
 
 A Python-based, object-oriented decision-support system for monitoring household enterprises in last-mile communities in Uganda.
 
+link: https://github.com/akampa-776-agea/enterprise-performance-sustainability-analytics.git
+
 ## 1. Project Overview
 
 The Enterprise Performance and Sustainability Analytics System is designed to support the monitoring and analysis of household enterprise performance across baseline and graduation assessments.
