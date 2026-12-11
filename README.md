@@ -192,7 +192,7 @@ Different assessment strategies implement the common `assess()` method. The perf
 ### Step 1: Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/akampa-776-agea/enterprise-performance-sustainability-analytics.git
 ```
 
 Replace the placeholder with the actual repository URL.
@@ -200,7 +200,7 @@ Replace the placeholder with the actual repository URL.
 ### Step 2: Navigate to the project directory
 
 ```bash
-cd enterprise_analytics_sytsem
+cd enterprise-performance-sustainability-analytics
 ```
 
 ### Step 3: Create a virtual environment
